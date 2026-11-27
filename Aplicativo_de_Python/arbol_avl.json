@@ -1,0 +1,57 @@
+{
+  "version": "1.0",
+  "format": "structural_indexed",
+  "root_index": 0,
+  "next_id": 8,
+  "nodes": [
+    {
+      "id": 4,
+      "value": 4.0,
+      "active": true,
+      "left": 1,
+      "right": 4
+    },
+    {
+      "id": 2,
+      "value": 2.0,
+      "active": true,
+      "left": 2,
+      "right": 3
+    },
+    {
+      "id": 1,
+      "value": 1.0,
+      "active": true,
+      "left": null,
+      "right": null
+    },
+    {
+      "id": 3,
+      "value": 3.0,
+      "active": true,
+      "left": null,
+      "right": null
+    },
+    {
+      "id": 6,
+      "value": 6.0,
+      "active": true,
+      "left": 5,
+      "right": 6
+    },
+    {
+      "id": 5,
+      "value": 5.0,
+      "active": true,
+      "left": null,
+      "right": null
+    },
+    {
+      "id": 7,
+      "value": 7.0,
+      "active": true,
+      "left": null,
+      "right": null
+    }
+  ]
+}
