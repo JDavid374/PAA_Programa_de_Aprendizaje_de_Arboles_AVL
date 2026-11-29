@@ -2244,10 +2244,12 @@ class AnimationController:
         if self.report is not None and self.step_index < len(self.report.steps):
             step = self.report.steps[self.step_index]
             w, h = self.app.get_canvas_dimensions()
+            self.app.current_snapshot = step.nodes
             self.to_world_coords = self.app.layout_engine.compute_layout(step.nodes, w, h)
             self.interp_frame = 0
             self.in_hold_phase = False
             self.app.update_step_banner(step, len(self.report.steps))
+            self.app.update_playback_buttons()
             if not self.app.camera.manual_view:
                 self.app.camera.fit_to_coords(
                     self.to_world_coords, w, h, self.app.layout_engine.base_radius
@@ -2313,7 +2315,7 @@ class AnimationController:
                 self._tick_frame()
 
     def step_forward(self):
-        if self.state == PlaybackState.PLAYING or self.state == PlaybackState.PAUSED:
+        if self.is_animating():
             self.cancel()
             self.state = PlaybackState.STEPPING
             self.app.update_playback_buttons()
@@ -2328,9 +2330,10 @@ class AnimationController:
                     self._finish_playback()
 
     def step_backward(self):
-        if self.state == PlaybackState.PAUSED and self.report is not None:
+        if self.is_animating() and self.report is not None:
             if self.step_index > 0:
                 self.cancel()
+                self.from_world_coords = self.app.current_world_coords
                 self.step_index = self.step_index - 1
                 self.state = PlaybackState.STEPPING
                 self.app.update_playback_buttons()
@@ -2487,6 +2490,7 @@ class AVLApp(ctk.CTk):
         self.btn_react_sub = None
         self.switch_step_mode = None
         self.btn_pause_resume = None
+        self.btn_step_prev = None
         self.btn_step_next = None
         self.btn_skip_end = None
         self.slider_speed = None
@@ -2881,6 +2885,18 @@ class AVLApp(ctk.CTk):
             )
             self.btn_pause_resume.pack(side="left", padx=3, pady=4)
 
+            self.btn_step_prev = ctk.CTkButton(
+                row3,
+                text="Paso anterior",
+                width=102,
+                height=26,
+                state="disabled",
+                fg_color="#4F46E5",
+                hover_color="#4338CA",
+                command=self._on_step_backward,
+            )
+            self.btn_step_prev.pack(side="left", padx=3, pady=4)
+
             self.btn_step_next = ctk.CTkButton(
                 row3,
                 text="Siguiente paso",
@@ -3167,6 +3183,12 @@ class AVLApp(ctk.CTk):
             else:
                 self.btn_pause_resume.configure(state="normal", text="Pausar")
 
+        if self.btn_step_prev is not None:
+            if anim and self.anim_controller.step_index > 0:
+                self.btn_step_prev.configure(state="normal")
+            else:
+                self.btn_step_prev.configure(state="disabled")
+
         if self.btn_step_next is not None:
             if anim:
                 self.btn_step_next.configure(state="normal")
@@ -3221,6 +3243,9 @@ class AVLApp(ctk.CTk):
             self.anim_controller.resume_playback()
         elif self.anim_controller.state == PlaybackState.PLAYING:
             self.anim_controller.pause_playback()
+
+    def _on_step_backward(self):
+        self.anim_controller.step_backward()
 
     def _on_step_forward(self):
         self.anim_controller.step_forward()
@@ -3475,6 +3500,7 @@ class AVLApp(ctk.CTk):
             self.render_world_coords(self.current_world_coords)
 
     def render_world_coords(self, world_coords):
+        self.current_world_coords = world_coords
         if self.canvas is not None:
             self._apply_canvas_theme()
             self.canvas.delete("all")
@@ -4488,6 +4514,19 @@ def run_stage10_tests():
     _assert_true(app.anim_controller.state == PlaybackState.PAUSED, "Stage10 paused")
     app.anim_controller.step_forward()
     _assert_true(app.anim_controller.is_animating(), "Stage10 step forward")
+    # Verificar que hacer zoom estando pausado conserva el paso actual y no revierte al estado previo
+    app.anim_controller.step_forward()
+    step_nodes_before_zoom = set(app.current_world_coords.keys())
+    app.camera.zoom_at(300.0, 200.0, 1.2)
+    app.render_world_coords(app.current_world_coords)
+    _assert_true(
+        set(app.current_world_coords.keys()) == step_nodes_before_zoom,
+        "Stage10 zoom preserves current animation step",
+    )
+    prev_idx = app.anim_controller.step_index
+    if prev_idx > 0:
+        app.anim_controller.step_backward()
+        _assert_true(app.anim_controller.step_index == prev_idx - 1, "Stage10 step backward")
     app.anim_controller.skip_to_end()
     _assert_true(not app.anim_controller.is_animating(), "Stage10 skipped to idle")
     _assert_true(app._crud_widgets[2].cget("state") == "normal", "Stage10 CRUD unlocked after finish")
