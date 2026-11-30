@@ -146,7 +146,7 @@
 - **Enlazador requerido:** `-lcomdlg32` (para los diálogos nativos de Windows de `<commdlg.h>`).
 
 ```bash
-g++ -std=c++98 -Wall -Wextra -pedantic -Wshadow -Wconversion -Wsign-conversion "Aplicativo_de_C++/DLDD-MAFF-JDLA.cpp" -o "Aplicativo_de_C++/DLDD-MAFF-JDLA.exe" -lcomdlg32
+g++ -std=c++98 -Wall -Wextra -pedantic -Wshadow -Wconversion -Wsign-conversion -static -static-libgcc -static-libstdc++ "Aplicativo_de_C++/DLDD-MAFF-JDLA.cpp" -o "Aplicativo_de_C++/DLDD-MAFF-JDLA.exe" -lcomdlg32
 ```
 
 Ejecución:
