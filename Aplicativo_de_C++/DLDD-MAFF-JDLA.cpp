@@ -444,7 +444,7 @@ private:
 
   void setSubtreeActiveState(
       AVLNode *node, bool newState, NodeStateHighlight::Value hlType,
-      vector<pair<int, NodeStateHighlight::Value>> &affectedHl,
+      vector<pair<int, NodeStateHighlight::Value> > &affectedHl,
       int &affectedCount) {
     if (node != NULL) {
       node->active = newState;
@@ -594,7 +594,7 @@ private:
   appendStep(OperationReport &report, int &stepIdx, const string &title,
              const string &explanation, RotationType::Value rotType,
              int unbalancedId,
-             const vector<pair<int, NodeStateHighlight::Value>> &hl) const {
+             const vector<pair<int, NodeStateHighlight::Value> > &hl) const {
     OperationStep step;
     step.stepIndex = stepIdx;
     ++stepIdx;
@@ -615,7 +615,7 @@ private:
       if (bf > 1) {
         int leftBf = getBalanceFactor(cursor->left);
         if (leftBf >= 0) {
-          vector<pair<int, NodeStateHighlight::Value>> preHl;
+          vector<pair<int, NodeStateHighlight::Value> > preHl;
           preHl.push_back(
               make_pair(cursor->id, NodeStateHighlight::UNBALANCED));
           preHl.push_back(
@@ -631,7 +631,7 @@ private:
           AVLNode *newRoot = rotateRight(cursor);
           report.finalRotation = RotationType::LL;
 
-          vector<pair<int, NodeStateHighlight::Value>> postHl;
+          vector<pair<int, NodeStateHighlight::Value> > postHl;
           postHl.push_back(make_pair(newRoot->id, NodeStateHighlight::PIVOT));
           appendStep(
               report, stepIdx, "Rotacion LL completada",
@@ -641,7 +641,7 @@ private:
 
           cursor = newRoot->parent;
         } else {
-          vector<pair<int, NodeStateHighlight::Value>> preHl;
+          vector<pair<int, NodeStateHighlight::Value> > preHl;
           preHl.push_back(
               make_pair(cursor->id, NodeStateHighlight::UNBALANCED));
           preHl.push_back(
@@ -655,7 +655,7 @@ private:
                      RotationType::LR, cursor->id, preHl);
 
           AVLNode *midRoot = rotateLeft(cursor->left);
-          vector<pair<int, NodeStateHighlight::Value>> midHl;
+          vector<pair<int, NodeStateHighlight::Value> > midHl;
           midHl.push_back(
               make_pair(cursor->id, NodeStateHighlight::UNBALANCED));
           midHl.push_back(make_pair(midRoot->id, NodeStateHighlight::PIVOT));
@@ -670,7 +670,7 @@ private:
           AVLNode *newRoot = rotateRight(cursor);
           report.finalRotation = RotationType::LR;
 
-          vector<pair<int, NodeStateHighlight::Value>> postHl;
+          vector<pair<int, NodeStateHighlight::Value> > postHl;
           postHl.push_back(make_pair(newRoot->id, NodeStateHighlight::PIVOT));
           appendStep(report, stepIdx, "Rotacion LR (Paso 2/2: Derecha)",
                      "Segunda rotacion (derecha) completada. Nueva raiz del "
@@ -683,7 +683,7 @@ private:
       } else if (bf < -1) {
         int rightBf = getBalanceFactor(cursor->right);
         if (rightBf <= 0) {
-          vector<pair<int, NodeStateHighlight::Value>> preHl;
+          vector<pair<int, NodeStateHighlight::Value> > preHl;
           preHl.push_back(
               make_pair(cursor->id, NodeStateHighlight::UNBALANCED));
           preHl.push_back(
@@ -699,7 +699,7 @@ private:
           AVLNode *newRoot = rotateLeft(cursor);
           report.finalRotation = RotationType::RR;
 
-          vector<pair<int, NodeStateHighlight::Value>> postHl;
+          vector<pair<int, NodeStateHighlight::Value> > postHl;
           postHl.push_back(make_pair(newRoot->id, NodeStateHighlight::PIVOT));
           appendStep(report, stepIdx, "Rotacion RR completada",
                      "Rotacion simple izquierda completada. Nueva raiz del "
@@ -709,7 +709,7 @@ private:
 
           cursor = newRoot->parent;
         } else {
-          vector<pair<int, NodeStateHighlight::Value>> preHl;
+          vector<pair<int, NodeStateHighlight::Value> > preHl;
           preHl.push_back(
               make_pair(cursor->id, NodeStateHighlight::UNBALANCED));
           preHl.push_back(
@@ -723,7 +723,7 @@ private:
                      RotationType::RL, cursor->id, preHl);
 
           AVLNode *midRoot = rotateRight(cursor->right);
-          vector<pair<int, NodeStateHighlight::Value>> midHl;
+          vector<pair<int, NodeStateHighlight::Value> > midHl;
           midHl.push_back(
               make_pair(cursor->id, NodeStateHighlight::UNBALANCED));
           midHl.push_back(make_pair(midRoot->id, NodeStateHighlight::PIVOT));
@@ -738,7 +738,7 @@ private:
           AVLNode *newRoot = rotateLeft(cursor);
           report.finalRotation = RotationType::RL;
 
-          vector<pair<int, NodeStateHighlight::Value>> postHl;
+          vector<pair<int, NodeStateHighlight::Value> > postHl;
           postHl.push_back(make_pair(newRoot->id, NodeStateHighlight::PIVOT));
           appendStep(report, stepIdx, "Rotacion RL (Paso 2/2: Izquierda)",
                      "Segunda rotacion (izquierda) completada. Nueva raiz del "
@@ -837,7 +837,7 @@ private:
 
   NodeStateHighlight::Value resolveHighlight(
       const AVLNode *node,
-      const vector<pair<int, NodeStateHighlight::Value>> &highlights) const {
+      const vector<pair<int, NodeStateHighlight::Value> > &highlights) const {
     for (size_t i = 0; i < highlights.size(); ++i) {
       if (highlights[i].first == node->id) {
         return highlights[i].second;
@@ -852,7 +852,7 @@ private:
 
   void collectSnapshot(
       const AVLNode *node,
-      const vector<pair<int, NodeStateHighlight::Value>> &highlights,
+      const vector<pair<int, NodeStateHighlight::Value> > &highlights,
       vector<SnapshotNode> &out) const {
     if (node != NULL) {
       int pId = -1;
@@ -922,11 +922,11 @@ public:
 
     value = normalizeDouble(value);
     int stepIdx = 1;
-    vector<pair<int, NodeStateHighlight::Value>> emptyHl;
+    vector<pair<int, NodeStateHighlight::Value> > emptyHl;
 
     if (root == NULL) {
       root = new AVLNode(nextNodeId++, value, NULL);
-      vector<pair<int, NodeStateHighlight::Value>> hl;
+      vector<pair<int, NodeStateHighlight::Value> > hl;
       hl.push_back(make_pair(root->id, NodeStateHighlight::INSERTED));
       appendStep(report, stepIdx, "Raiz creada",
                  "Arbol vacio: se inserta " + formatForDisplay(value) +
@@ -959,7 +959,7 @@ public:
         if (!current->active && blockedAncestor == NULL) {
           blockedAncestor = current;
         }
-        vector<pair<int, NodeStateHighlight::Value>> visitHl;
+        vector<pair<int, NodeStateHighlight::Value> > visitHl;
         visitHl.push_back(make_pair(current->id, NodeStateHighlight::VISIT));
         if (value < current->value) {
           appendStep(report, stepIdx, "Descendiendo a la izquierda",
@@ -980,7 +980,7 @@ public:
     }
 
     if (duplicateNode != NULL) {
-      vector<pair<int, NodeStateHighlight::Value>> dupHl;
+      vector<pair<int, NodeStateHighlight::Value> > dupHl;
       dupHl.push_back(make_pair(duplicateNode->id, NodeStateHighlight::TARGET));
       string statusLabel = "Activo";
       if (!duplicateNode->active) {
@@ -999,7 +999,7 @@ public:
     }
 
     if (blockedAncestor != NULL) {
-      vector<pair<int, NodeStateHighlight::Value>> blkHl;
+      vector<pair<int, NodeStateHighlight::Value> > blkHl;
       blkHl.push_back(
           make_pair(blockedAncestor->id, NodeStateHighlight::INACTIVE));
       string msg = "Insercion rechazada: la rama esta bloqueada por el "
@@ -1020,7 +1020,7 @@ public:
       parentNode->right = created;
     }
 
-    vector<pair<int, NodeStateHighlight::Value>> insHl;
+    vector<pair<int, NodeStateHighlight::Value> > insHl;
     insHl.push_back(make_pair(created->id, NodeStateHighlight::INSERTED));
     appendStep(report, stepIdx, "Nodo insertado",
                "Se inserto el nodo " + formatForDisplay(value) + " (ID " +
@@ -1057,7 +1057,7 @@ public:
 
     value = normalizeDouble(value);
     int stepIdx = 1;
-    vector<pair<int, NodeStateHighlight::Value>> emptyHl;
+    vector<pair<int, NodeStateHighlight::Value> > emptyHl;
 
     if (root == NULL) {
       report.success = false;
@@ -1083,7 +1083,7 @@ public:
         target = current;
         keepSearching = false;
       } else {
-        vector<pair<int, NodeStateHighlight::Value>> visitHl;
+        vector<pair<int, NodeStateHighlight::Value> > visitHl;
         visitHl.push_back(make_pair(current->id, NodeStateHighlight::VISIT));
         if (value < current->value) {
           appendStep(report, stepIdx, "Buscando en subarbol izquierdo",
@@ -1115,7 +1115,7 @@ public:
     }
 
     if (isNodeBlockedInternal(target)) {
-      vector<pair<int, NodeStateHighlight::Value>> blkHl;
+      vector<pair<int, NodeStateHighlight::Value> > blkHl;
       blkHl.push_back(make_pair(target->id, NodeStateHighlight::INACTIVE));
       string msg = "Eliminacion rechazada: el nodo " + formatForDisplay(value) +
                    " esta desactivado o pertenece a una rama bloqueada por un "
@@ -1133,7 +1133,7 @@ public:
     if (target->left != NULL && target->right != NULL) {
       AVLNode *succ = findMin(target->right);
       if (isNodeBlockedInternal(succ)) {
-        vector<pair<int, NodeStateHighlight::Value>> blkHl;
+        vector<pair<int, NodeStateHighlight::Value> > blkHl;
         blkHl.push_back(make_pair(target->id, NodeStateHighlight::TARGET));
         blkHl.push_back(make_pair(succ->id, NodeStateHighlight::INACTIVE));
         string msg = "Eliminacion rechazada: el sucesor inorden (" +
@@ -1147,7 +1147,7 @@ public:
         return report;
       }
 
-      vector<pair<int, NodeStateHighlight::Value>> pairHl;
+      vector<pair<int, NodeStateHighlight::Value> > pairHl;
       pairHl.push_back(make_pair(target->id, NodeStateHighlight::DELETED));
       pairHl.push_back(make_pair(succ->id, NodeStateHighlight::PIVOT));
       appendStep(report, stepIdx, "Sucesor inorden identificado",
@@ -1164,7 +1164,7 @@ public:
       delete target;
       target = NULL;
 
-      vector<pair<int, NodeStateHighlight::Value>> movedHl;
+      vector<pair<int, NodeStateHighlight::Value> > movedHl;
       movedHl.push_back(make_pair(succId, NodeStateHighlight::PIVOT));
       appendStep(report, stepIdx, "Reemplazo por sucesor completado",
                  "El sucesor " + formatForDisplay(succVal) + " (ID " +
@@ -1172,7 +1172,7 @@ public:
                      ") reemplazo al nodo eliminado.",
                  RotationType::NONE, -1, movedHl);
     } else {
-      vector<pair<int, NodeStateHighlight::Value>> delHl;
+      vector<pair<int, NodeStateHighlight::Value> > delHl;
       delHl.push_back(make_pair(target->id, NodeStateHighlight::DELETED));
       appendStep(report, stepIdx, "Nodo localizado para eliminar",
                  "Se eliminara el nodo " + formatForDisplay(target->value) +
@@ -1295,7 +1295,7 @@ public:
 
     value = normalizeDouble(value);
     int stepIdx = 1;
-    vector<pair<int, NodeStateHighlight::Value>> emptyHl;
+    vector<pair<int, NodeStateHighlight::Value> > emptyHl;
 
     AVLNode *target = findNodeInternal(value);
     if (target == NULL) {
@@ -1309,7 +1309,7 @@ public:
     }
 
     target->active = false;
-    vector<pair<int, NodeStateHighlight::Value>> hl;
+    vector<pair<int, NodeStateHighlight::Value> > hl;
     hl.push_back(make_pair(target->id, NodeStateHighlight::INACTIVE));
     string msg = "Nodo " + formatForDisplay(target->value) + " (ID " +
                  formatForDisplay(static_cast<double>(target->id)) +
@@ -1337,7 +1337,7 @@ public:
 
     value = normalizeDouble(value);
     int stepIdx = 1;
-    vector<pair<int, NodeStateHighlight::Value>> emptyHl;
+    vector<pair<int, NodeStateHighlight::Value> > emptyHl;
 
     AVLNode *target = findNodeInternal(value);
     if (target == NULL) {
@@ -1350,7 +1350,7 @@ public:
       return report;
     }
 
-    vector<pair<int, NodeStateHighlight::Value>> hl;
+    vector<pair<int, NodeStateHighlight::Value> > hl;
     int count = 0;
     setSubtreeActiveState(target, false, NodeStateHighlight::INACTIVE, hl,
                           count);
@@ -1382,7 +1382,7 @@ public:
 
     value = normalizeDouble(value);
     int stepIdx = 1;
-    vector<pair<int, NodeStateHighlight::Value>> emptyHl;
+    vector<pair<int, NodeStateHighlight::Value> > emptyHl;
 
     AVLNode *target = findNodeInternal(value);
     if (target == NULL) {
@@ -1396,7 +1396,7 @@ public:
     }
 
     target->active = true;
-    vector<pair<int, NodeStateHighlight::Value>> hl;
+    vector<pair<int, NodeStateHighlight::Value> > hl;
     hl.push_back(make_pair(target->id, NodeStateHighlight::MODIFIED));
 
     string msg = "Nodo " + formatForDisplay(target->value) + " (ID " +
@@ -1429,7 +1429,7 @@ public:
 
     value = normalizeDouble(value);
     int stepIdx = 1;
-    vector<pair<int, NodeStateHighlight::Value>> emptyHl;
+    vector<pair<int, NodeStateHighlight::Value> > emptyHl;
 
     AVLNode *target = findNodeInternal(value);
     if (target == NULL) {
@@ -1442,7 +1442,7 @@ public:
       return report;
     }
 
-    vector<pair<int, NodeStateHighlight::Value>> hl;
+    vector<pair<int, NodeStateHighlight::Value> > hl;
     int count = 0;
     setSubtreeActiveState(target, true, NodeStateHighlight::MODIFIED, hl,
                           count);
@@ -1479,7 +1479,7 @@ public:
     oldVal = normalizeDouble(oldVal);
     newVal = normalizeDouble(newVal);
     int stepIdx = 1;
-    vector<pair<int, NodeStateHighlight::Value>> emptyHl;
+    vector<pair<int, NodeStateHighlight::Value> > emptyHl;
 
     if (oldVal == newVal) {
       report.success = false;
@@ -1504,7 +1504,7 @@ public:
     }
 
     if (isNodeBlockedInternal(oldNode)) {
-      vector<pair<int, NodeStateHighlight::Value>> blkHl;
+      vector<pair<int, NodeStateHighlight::Value> > blkHl;
       blkHl.push_back(make_pair(oldNode->id, NodeStateHighlight::INACTIVE));
       report.success = false;
       report.message =
@@ -1519,7 +1519,7 @@ public:
     if (oldNode->left != NULL && oldNode->right != NULL) {
       AVLNode *succ = findMin(oldNode->right);
       if (isNodeBlockedInternal(succ)) {
-        vector<pair<int, NodeStateHighlight::Value>> blkHl;
+        vector<pair<int, NodeStateHighlight::Value> > blkHl;
         blkHl.push_back(make_pair(oldNode->id, NodeStateHighlight::TARGET));
         blkHl.push_back(make_pair(succ->id, NodeStateHighlight::INACTIVE));
         report.success = false;
@@ -1535,7 +1535,7 @@ public:
 
     AVLNode *existingNew = findNodeInternal(newVal);
     if (existingNew != NULL) {
-      vector<pair<int, NodeStateHighlight::Value>> dupHl;
+      vector<pair<int, NodeStateHighlight::Value> > dupHl;
       dupHl.push_back(make_pair(existingNew->id, NodeStateHighlight::TARGET));
       string statusLabel = "Activo";
       if (!existingNew->active) {
@@ -1647,14 +1647,14 @@ public:
   }
 
   vector<SnapshotNode> captureSnapshot(
-      const vector<pair<int, NodeStateHighlight::Value>> &highlights) const {
+      const vector<pair<int, NodeStateHighlight::Value> > &highlights) const {
     vector<SnapshotNode> result;
     collectSnapshot(root, highlights, result);
     return result;
   }
 
   vector<SnapshotNode> captureSnapshot() const {
-    vector<pair<int, NodeStateHighlight::Value>> emptyHighlights;
+    vector<pair<int, NodeStateHighlight::Value> > emptyHighlights;
     return captureSnapshot(emptyHighlights);
   }
 
@@ -1687,7 +1687,7 @@ public:
     const AVLNode *current = root;
     int stepIdx = 1;
     while (current != NULL) {
-      vector<pair<int, NodeStateHighlight::Value>> hl;
+      vector<pair<int, NodeStateHighlight::Value> > hl;
       if (value == current->value) {
         hl.push_back(make_pair(current->id, NodeStateHighlight::TARGET));
         OperationStep step;
@@ -2192,7 +2192,7 @@ struct ConsoleTreeCanvas {
   int rootCenterCol;
   bool compactUsed;
   int gapUsed;
-  vector<vector<ConsoleCell>> grid;
+  vector<vector<ConsoleCell> > grid;
   vector<ConsoleNodeLayout> nodeLayouts;
 
   ConsoleTreeCanvas()
